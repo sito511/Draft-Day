@@ -493,7 +493,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,on
 import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg=window.FIREBASE_CONFIG;
 if(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE')){
-  const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+  const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
   window.ddFirebase={
     onUser:cb=>onAuthStateChanged(auth,cb),
     signIn:async()=>{try{await signInWithPopup(auth,provider)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,provider);else throw e}},
