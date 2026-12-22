@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Draft Day</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><meta name="apple-mobile-web-app-title" content="Draft Day"><meta name="theme-color" content="#0f5c3a">
 <meta name="claude:search" content="A build-your-team sports draft game with pixel-art players in their team colors and jersey numbers. Pick a sport, then choose one of five athletes each round until you have five, seeing only names and pixel portraits, with confetti on each pick. A team reveal then shows your players from lowest to highest rating, followed by a grade out of 100 and trading-card style team cards. Similar to fantasy draft or pack-opening games.">
 <style>
 @font-face{font-family:Anton;font-weight:400;font-display:swap;src:url(fonts/anton-latin-400-normal.woff2) format("woff2")}
@@ -36,7 +37,7 @@ header h1 span{color:#ff3d3d}
 header p{margin:6px 0 0;opacity:.85;max-width:52ch}
 </style>
 <header><div class="wrap"><div class="hrow"><h1>Draft <span>Day</span></h1><button id="menuBtn" class="menubtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div><p>Choose the best team! Pick one of five athletes each round.</p>
-<nav id="menu" class="menu" hidden><button data-nav="home">Game mode</button><button data-nav="skins">Skins</button><button data-nav="account">Account</button></nav></div></header>
+<nav id="menu" class="menu" hidden><button data-nav="home">Game mode</button><button data-nav="leaders">Leaderboard</button><button data-nav="skins">Skins</button><button data-nav="account">Account</button></nav></div></header>
 
 <style>
 header .wrap{position:relative}
@@ -59,6 +60,16 @@ header .wrap{position:relative}
 .rec .big{font-size:22px}
 .rec dl{margin:6px 0 0;display:grid;grid-template-columns:auto auto;gap:2px 10px;font-size:14px}
 .rec dt{color:var(--muted)}.rec dd{margin:0;text-align:right;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:600;min-height:44px}
+.tab[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.lb li{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;padding:10px 14px}
+.lb li.me{border-color:var(--accent)}
+.lb .rk{font-family:Anton,Impact,sans-serif;font-size:22px;width:28px;text-align:center}
+.lb li:nth-child(1) .rk{color:#d4a017}.lb li:nth-child(2) .rk{color:#9aa4ad}.lb li:nth-child(3) .rk{color:#b87333}
+.lb .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.lb .sc{font-family:Anton,Impact,sans-serif;font-size:22px}.lb .sc small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);margin-left:4px}
 .skinbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .skinbox div{aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:6px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:2px solid #dadce0;padding:0 16px;font-weight:600}
@@ -68,7 +79,7 @@ header .wrap{position:relative}
 main{padding:20px 0 40px}
 .sports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sport{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:16px 14px;text-align:left;display:flex;align-items:center;gap:12px}
-.sport:hover{border-color:var(--field)}
+@media (hover:hover){.sport:hover{border-color:var(--field)}}
 .sport .big{font-size:26px}
 .sport small{color:var(--muted);display:block}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
@@ -78,7 +89,7 @@ main{padding:20px 0 40px}
 .dots i.on{background:var(--field)}
 .picks{display:grid;gap:12px}
 .pick{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:12px 16px;text-align:left;display:flex;align-items:center;gap:14px;transition:transform .15s,border-color .15s,opacity .2s}
-.pick:hover{border-color:var(--accent);transform:translateY(-2px)}
+@media (hover:hover){.pick:hover{border-color:var(--accent);transform:translateY(-2px)}}
 .pick .n{font-family:Anton,Impact,sans-serif;font-size:26px;line-height:1.1}
 .pick .fr{flex:none;border-radius:10px;overflow:hidden;background:var(--tc);padding:4px}
 .pick.chosen{border-color:var(--accent);transform:scale(1.04);animation:wob .45s}
@@ -255,7 +266,7 @@ const uniq=list=>{const seen=new Set();return list.filter(p=>{const k=p.name.toL
 const SPORTS={
   baseball:{label:'Baseball',raw:window.BASEBALL||[],map:r=>{const [name,t,rating,avg,hr,era,flag]=r;const s=[];if(t!=='P'){s.push(['AVG',fmtAvg(avg)],['HR',fmt(hr)])}if(t!=='H')s.push(['ERA',fmt(era,2)]);return{name,rating,flag,pos:t==='P'?'Pitcher':t==='TW'?'Two-way':'Hitter',stats:s}}},
   basketball:{label:'Basketball',raw:window.BASKETBALL||[],map:r=>{const [name,rating,p,rb,a,flag]=r;return{name,rating,flag,pos:'',stats:[['PPG',fmt(p,1)],['RPG',fmt(rb,1)],['APG',fmt(a,1)]]}}},
-  football:{label:'Football',raw:window.FOOTBALL||[],map:r=>{const [name,g,rating,a,b,flag]=r;const L={O:[['Yards',fmt(a)],['TD',fmt(b)]],D:[['Tackles',fmt(a)],['INT',fmt(b)]],OL:[['Pro Bowls',fmt(a)]],K:[['FG',fmt(a)],['XP',fmt(b)]],P:[['Punt avg',fmt(a,1)]]}[g];const P={O:'Offense',D:'Defense',OL:'O-line',K:'Kicker',P:'Punter'}[g];return{name,rating,flag,pos:P,stats:L}}},
+  football:{label:'Football',raw:window.FOOTBALL||[],map:r=>{const [name,g,rating,a,b,flag]=r;const DEF=['D','DE','DT','LB','CB','S'].includes(g),OFF=!DEF&&!['OL','K','P','LS'].includes(g);const L=g==='OL'?[['Pro Bowls',fmt(a)]]:g==='K'?[['FG',fmt(a)],['XP',fmt(b)]]:g==='P'?[['Punt avg',fmt(a,1)]]:g==='LS'?[['Games',fmt(a)]]:DEF?[['Tackles',fmt(a)],['INT',fmt(b)]]:[['Yards',fmt(a)],['TD',fmt(b)]];const P={O:'Offense',D:'Defense',OL:'O-line',K:'K',P:'P',QB:'QB',RB:'RB',FB:'FB',WR:'WR',TE:'TE',LS:'LS',DE:'DE',DT:'DT',LB:'LB',CB:'CB',S:'S'}[g]||g;return{name,rating,flag,pos:P,stats:L}}},
   soccer:{label:'Soccer',raw:window.SOCCER||[],map:r=>{const [name,g,rating,a,b,flag]=r;return{name,rating,flag,pos:g==='GK'?'Goalkeeper':'',stats:g==='GK'?[['Saves',fmt(a)]]:[['Goals',fmt(a)],['Assists',fmt(b)]]}}}
 };
 for(const k in SPORTS)SPORTS[k].pool=uniq(SPORTS[k].raw.map(SPORTS[k].map));
@@ -271,7 +282,7 @@ const ascending=()=>team().slice().sort((a,b)=>a.rating-b.rating);
 function start(sport){
   const pool=shuffle(SPORTS[sport].pool.map((_,i)=>i));
   const rounds=[];for(let r=0;r<ROUNDS;r++)rounds.push(pool.slice(r*CHOICES,r*CHOICES+CHOICES));
-  S={screen:'draft',sport,rounds,picks:[]};render();
+  S={screen:'draft',sport,rounds,picks:[]};render();toTop();
 }
 
 // ---------- Screens ----------
@@ -330,8 +341,11 @@ function countUp(target){
   const tick=now=>{const k=Math.min(1,(now-t0)/dur);el.textContent=Math.round(target*(1-(1-k)**3));if(k<1)requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
 }
+function toTop(){try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+  window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+  try{document.querySelector('header').scrollIntoView({block:'start'})}catch(e){}}
 function render(){
-  app.innerHTML=S.screen==='home'?home():S.screen==='draft'?draft():S.screen==='reveal'?reveal():S.screen==='skins'?skins():S.screen==='account'?account():report();
+  app.innerHTML=S.screen==='home'?home():S.screen==='draft'?draft():S.screen==='reveal'?reveal():S.screen==='skins'?skins():S.screen==='leaders'?leaders():S.screen==='account'?account():report();
   if(S.screen==='report'&&!S.recorded){S.recorded=true;recordGame()}
   if(S.screen==='reveal'){
     const list=ascending(),p=list[S.ri];countUp(p.rating);
@@ -348,10 +362,10 @@ app.addEventListener('click',e=>{
   else if(b.dataset.p){
     busy=true;b.classList.add('chosen');b.parentElement.classList.add('lock');
     const [x,y]=centerOf(b);burst(x,y);
-    setTimeout(()=>{busy=false;S.picks.push(+b.dataset.p);if(S.picks.length===ROUNDS){S.screen='reveal';S.ri=0}render();window.scrollTo({top:0,behavior:'smooth'})},calm?0:550);
+    setTimeout(()=>{busy=false;S.picks.push(+b.dataset.p);if(S.picks.length===ROUNDS){S.screen='reveal';S.ri=0}render();toTop()},calm?0:550);
   }
-  else if('next' in b.dataset){if(S.ri<ROUNDS-1)S.ri++;else S.screen='report';render()}
-  else if('skip' in b.dataset){S.screen='report';render()}
+  else if('next' in b.dataset){if(S.ri<ROUNDS-1)S.ri++;else S.screen='report';render();toTop()}
+  else if('skip' in b.dataset){S.screen='report';render();toTop()}
   else if('home' in b.dataset){S={screen:'home'};render()}
 });
 
@@ -363,8 +377,8 @@ menuBtn.addEventListener('click',()=>setMenu(menu.hidden));
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!menuBtn.contains(e.target))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);menuBtn.focus()}});
 menu.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;setMenu(false);
-  const to=b.dataset.nav;if(to==='home'){S={screen:'home'}}else if(to==='skins'){S={screen:'skins'}}else{S={screen:'account'};loadAccount()}
-  render();window.scrollTo({top:0,behavior:'smooth'})});
+  const to=b.dataset.nav;if(to==='home'){S={screen:'home'}}else if(to==='skins'){S={screen:'skins'}}else if(to==='leaders'){S={screen:'leaders'};loadLeaders()}else{S={screen:'account'};loadAccount()}
+  render();toTop()});
 
 // ---------- Skins (choices coming soon) ----------
 function skins(){
@@ -372,6 +386,32 @@ function skins(){
   <div class="panel"><h3>Coming soon</h3><p class="muted" style="margin:0">New looks for your players and cards will show up here.</p>
   <div class="skinbox"><div>Default<br>✓ equipped</div><div>?</div><div>?</div></div></div>`;
 }
+
+// ---------- Leaderboard ----------
+const LBS={sport:'basketball',rows:null,status:'idle'};
+function leaders(){
+  const tabs=Object.entries(SPORTS).map(([k,v])=>`<button class="tab" data-lb="${k}" aria-pressed="${k===LBS.sport}">${v.label}</button>`).join('');
+  let body;
+  if(LBS.status==='loading'||LBS.status==='idle')body='<p class="muted" style="margin:0">Loading…</p>';
+  else if(LBS.status==='unavailable')body='<p class="muted" style="margin:0">The leaderboard isn\'t available here.</p>';
+  else if(LBS.status==='error')body='<p class="muted" style="margin:0">Couldn\'t load the leaderboard. Try again in a moment.</p>';
+  else if(!LBS.rows.length)body='<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
+  else body=`<ol class="lb">${LBS.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="rk">${i+1}</span><span class="who">${esc(r.name)}${r.me?' (you)':''}</span><span class="sc">${r.score}<small>${grade(r.score)}</small></span></li>`).join('')}</ol>`;
+  const hint=A.status==='in'&&A.name?'':`<p class="muted" style="font-size:14px;margin:12px 0 0">${A.status==='in'?'Choose a player name in Account to show up here.':'Sign in under Account and choose a player name to show up here.'}</p>`;
+  return `<h2 style="font-size:28px;margin-bottom:12px">Leaderboard</h2><div class="tabs">${tabs}</div>
+  <div class="panel"><h3>Top 10 · ${SPORTS[LBS.sport].label}</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Each player's best score</p>${body}${hint}</div>`;
+}
+async function loadLeaders(){
+  const want=LBS.sport;LBS.status='loading';LBS.rows=null;if(S.screen==='leaders')render();
+  const timer=setTimeout(()=>{if(LBS.status==='loading'&&LBS.sport===want){LBS.status='error';if(S.screen==='leaders')render()}},10000);
+  try{const rows=await lbTop(want);clearTimeout(timer);if(LBS.sport!==want)return;
+    if(rows===null)LBS.status='unavailable';else{LBS.rows=rows.filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,10);LBS.status='ok'}}
+  catch(e){clearTimeout(timer);if(LBS.sport!==want)return;LBS.status='error'}
+  if(S.screen==='leaders')render();
+}
+function lbSync(){if(A.status!=='in'||!A.name)return;const best={};for(const k of Object.keys(SPORTS)){const r=A.records[k];if(r&&r.best)best[k]=r.best}
+  Promise.resolve().then(()=>lbPut(A.name,best)).catch(()=>{})}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;LBS.sport=b.dataset.lb;loadLeaders()});
 
 // ---------- Account ----------
 const A={status:'loading',id:null,acct:'',name:'',records:{},msg:''};
@@ -381,16 +421,21 @@ function waitFB(){return new Promise(res=>{if(window.ddFirebaseDone)return res(F
 waitFB().then(fb=>{
   if(!fb){A.status='unavailable';if(S.screen==='account')render();return}
   fb.onUser(async u=>{
-    if(!u){A.status='out';A.id=null;A.name='';A.records={};A.acct='';if(S.screen==='account')render();return}
+    if(!u){A.status='out';A.id=null;A.name='';A.records={};A.acct='';if(S.screen==='account'||S.screen==='leaders')render();return}
     A.status='loading';if(S.screen==='account')render();
     try{A.id=u.uid;A.acct=u.displayName||'';const d=await fb.load(u.uid)||{};
-      A.name=d.name||'';A.records=d.records||{};A.status='in'}
+      A.name=d.name||'';A.records=d.records||{};A.status='in';lbSync()}
     catch(e){A.status='out';A.msg='Couldn\'t load your profile. Try again.'}
     if(S.screen==='account')render();
   });
 });
 async function signIn(){A.msg='';const fb=await waitFB();if(!fb)return;
   try{await fb.signIn()}catch(e){A.msg=e&&e.code==='auth/popup-closed-by-user'?'Sign-in was cancelled.':'Couldn\'t sign in. Try again.';if(S.screen==='account')render()}}
+async function lbTop(sport){const fb=await waitFB();if(!fb)return null;
+  const rows=await fb.lbTop(sport);
+  return rows.map(x=>({name:String(x.name||'Player').slice(0,20),score:Number(x.best&&x.best[sport])||0,me:!!A.id&&x.id===A.id}));
+}
+function lbPut(name,best){const fb=FB();if(!fb||!A.id)return Promise.resolve();return fb.lbPut(A.id,{name,best})}
 async function signOut(){const fb=FB();if(fb)await fb.signOut()}
 function loadAccount(){}
 let saving=Promise.resolve();
@@ -409,7 +454,7 @@ function recordGame(){
   r.games++;r.sum+=total;if(total>r.best)r.best=total;
   if(Math.round(strength)>r.bestTeam)r.bestTeam=Math.round(strength);
   if(!r.topMvp||mvp.rating>r.topMvp.rating)r.topMvp={name:mvp.name,rating:mvp.rating};
-  A.records[S.sport]=r;saveProfile();
+  A.records[S.sport]=r;saveProfile();lbSync();
 }
 function account(){
   if(A.status==='loading')return `<h2 style="font-size:28px;margin-bottom:12px">Account</h2><div class="panel"><p class="muted" style="margin:0">Signing you in…</p></div>`;
@@ -433,11 +478,11 @@ function account(){
   <p><button class="ghost" data-signout>Sign out</button></p>`;
 }
 app.addEventListener('submit',e=>{const f=e.target.closest('[data-nameform]');if(!f)return;e.preventDefault();
-  const v=f.querySelector('input').value.trim().slice(0,20);if(!v)return;A.name=v;A.msg='Name saved.';saveProfile();render()});
+  const v=f.querySelector('input').value.trim().slice(0,20);if(!v)return;A.name=v;A.msg='Name saved.';saveProfile();lbSync();render()});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if('signin' in b.dataset)signIn();else if('signout' in b.dataset)signOut()});
 
-const boot=d=>{if(d&&d.screen&&(d.screen==='home'||d.screen==='skins'||d.screen==='account'||SPORTS[d.sport]))S=d;render()};
+const boot=d=>{if(d&&d.screen&&(d.screen==='home'||d.screen==='skins'||d.screen==='account'||d.screen==='leaders'||SPORTS[d.sport]))S=d;render();if(S.screen==='leaders')loadLeaders()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
@@ -445,7 +490,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg=window.FIREBASE_CONFIG;
 if(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE')){
   const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
@@ -454,7 +499,9 @@ if(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE')){
     signIn:async()=>{try{await signInWithPopup(auth,provider)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,provider);else throw e}},
     signOut:()=>signOut(auth),
     load:async uid=>{const s=await getDoc(doc(db,'users',uid));return s.exists()?s.data():null},
-    save:(uid,data)=>setDoc(doc(db,'users',uid),data)
+    save:(uid,data)=>setDoc(doc(db,'users',uid),data),
+    lbTop:async sport=>{const s=await getDocs(query(collection(db,'leaderboard'),orderBy('best.'+sport,'desc'),limit(10)));return s.docs.map(d=>({id:d.id,...d.data()}))},
+    lbPut:(uid,data)=>setDoc(doc(db,'leaderboard',uid),data)
   };
 }
 window.ddFirebaseDone=true;
