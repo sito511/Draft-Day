@@ -64,10 +64,20 @@ header .wrap{position:relative}
 .tab{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:600;min-height:44px}
 .tab[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
 .lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.lb li{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;padding:10px 14px}
-.lb li.me{border-color:var(--accent)}
+.lb>li{border:2px solid var(--line);border-radius:12px}
+.lb summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none;min-height:44px}
+.lb summary::-webkit-details-marker{display:none}
+.lb .chev{color:var(--muted);transition:transform .2s}.lb details[open] .chev{transform:rotate(180deg)}
+.lbteam{list-style:none;margin:0;padding:4px 14px 12px;display:grid;gap:6px;border-top:1px solid var(--line)}
+.lbteam li{display:flex;align-items:center;gap:10px;padding-top:6px}
+.lbteam .fr{flex:none;border-radius:8px;overflow:hidden;background:var(--tc);padding:2px}
+.lbteam .pn{flex:1;min-width:0;font-weight:600}.lbteam .pn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.lbteam .pr{font-family:Anton,Impact,sans-serif;font-size:20px}
+.mvp2{font-size:10px;background:var(--accent);color:#14171a;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.lbnote{margin:0;padding:8px 14px 12px;font-size:14px;border-top:1px solid var(--line)}
+.lb>li.me{border-color:var(--accent)}
 .lb .rk{font-family:Anton,Impact,sans-serif;font-size:22px;width:28px;text-align:center}
-.lb li:nth-child(1) .rk{color:#d4a017}.lb li:nth-child(2) .rk{color:#9aa4ad}.lb li:nth-child(3) .rk{color:#b87333}
+.lb>li:nth-child(1) .rk{color:#d4a017}.lb>li:nth-child(2) .rk{color:#9aa4ad}.lb>li:nth-child(3) .rk{color:#b87333}
 .lb .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .lb .sc{font-family:Anton,Impact,sans-serif;font-size:22px}.lb .sc small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);margin-left:4px}
 .skinbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -396,10 +406,16 @@ function leaders(){
   else if(LBS.status==='unavailable')body='<p class="muted" style="margin:0">The leaderboard isn\'t available here.</p>';
   else if(LBS.status==='error')body='<p class="muted" style="margin:0">Couldn\'t load the leaderboard. Try again in a moment.</p>';
   else if(!LBS.rows.length)body='<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
-  else body=`<ol class="lb">${LBS.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="rk">${i+1}</span><span class="who">${esc(r.name)}${r.me?' (you)':''}</span><span class="sc">${r.score}<small>${grade(r.score)}</small></span></li>`).join('')}</ol>`;
+  else body=`<ol class="lb">${LBS.rows.map((r,i)=>`<li class="${r.me?'me':''}"><details><summary><span class="rk">${i+1}</span><span class="who">${esc(r.name)}${r.me?' (you)':''}</span><span class="sc">${r.score}<small>${grade(r.score)}</small></span><span class="chev" aria-hidden="true">▾</span></summary>${lbTeam(LBS.sport,r.team)}</details></li>`).join('')}</ol>`;
   const hint=A.status==='in'&&A.name?'':`<p class="muted" style="font-size:14px;margin:12px 0 0">${A.status==='in'?'Choose a player name in Account to show up here.':'Sign in under Account and choose a player name to show up here.'}</p>`;
   return `<h2 style="font-size:28px;margin-bottom:12px">Leaderboard</h2><div class="tabs">${tabs}</div>
-  <div class="panel"><h3>Top 10 · ${SPORTS[LBS.sport].label}</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Each player's best score</p>${body}${hint}</div>`;
+  <div class="panel"><h3>Top 10 · ${SPORTS[LBS.sport].label}</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Each player's best score. Tap a name to see the team.</p>${body}${hint}</div>`;
+}
+function lbTeam(sport,names){
+  if(!Array.isArray(names)||!names.length)return '<p class="muted lbnote">This team wasn\'t saved. It shows up after this player\'s next best score.</p>';
+  const pool=SPORTS[sport].pool;
+  const ps=names.slice(0,5).map(n=>pool.find(p=>p.name===String(n))||{name:String(n),rating:null}).sort((a,b)=>(b.rating||0)-(a.rating||0));
+  return `<ul class="lbteam">${ps.map((p,j)=>`<li>${p.rating!=null?framed(p,sport,36):''}<span class="pn">${esc(p.name)}${j===0&&p.rating!=null?' <b class="mvp2">MVP</b>':''}${p.pos?`<small>${esc(p.pos)}</small>`:''}</span><span class="pr">${p.rating??''}</span></li>`).join('')}</ul>`;
 }
 async function loadLeaders(){
   const want=LBS.sport;LBS.status='loading';LBS.rows=null;if(S.screen==='leaders')render();
@@ -409,8 +425,8 @@ async function loadLeaders(){
   catch(e){clearTimeout(timer);if(LBS.sport!==want)return;LBS.status='error'}
   if(S.screen==='leaders')render();
 }
-function lbSync(){if(A.status!=='in'||!A.name)return;const best={};for(const k of Object.keys(SPORTS)){const r=A.records[k];if(r&&r.best)best[k]=r.best}
-  Promise.resolve().then(()=>lbPut(A.name,best)).catch(()=>{})}
+function lbSync(){if(A.status!=='in'||!A.name)return;const best={},teams={};for(const k of Object.keys(SPORTS)){const r=A.records[k];if(r&&r.best){best[k]=r.best;if(Array.isArray(r.bestPicks))teams[k]=r.bestPicks.slice(0,5)}}
+  Promise.resolve().then(()=>lbPut(A.name,best,teams)).catch(()=>{})}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;LBS.sport=b.dataset.lb;loadLeaders()});
 
 // ---------- Account ----------
@@ -433,9 +449,9 @@ async function signIn(){A.msg='';const fb=await waitFB();if(!fb)return;
   try{await fb.signIn()}catch(e){A.msg=e&&e.code==='auth/popup-closed-by-user'?'Sign-in was cancelled.':'Couldn\'t sign in. Try again.';if(S.screen==='account')render()}}
 async function lbTop(sport){const fb=await waitFB();if(!fb)return null;
   const rows=await fb.lbTop(sport);
-  return rows.map(x=>({name:String(x.name||'Player').slice(0,20),score:Number(x.best&&x.best[sport])||0,me:!!A.id&&x.id===A.id}));
+  return rows.map(x=>({team:Array.isArray(x.teams&&x.teams[sport])?x.teams[sport].slice(0,5).map(String):null,name:String(x.name||'Player').slice(0,20),score:Number(x.best&&x.best[sport])||0,me:!!A.id&&x.id===A.id}));
 }
-function lbPut(name,best){const fb=FB();if(!fb||!A.id)return Promise.resolve();return fb.lbPut(A.id,{name,best})}
+function lbPut(name,best,teams){const fb=FB();if(!fb||!A.id)return Promise.resolve();return fb.lbPut(A.id,{name,best,teams})}
 async function signOut(){const fb=FB();if(fb)await fb.signOut()}
 function loadAccount(){}
 let saving=Promise.resolve();
@@ -451,7 +467,7 @@ function recordGame(){
   if(A.status!=='in')return;
   const {total,strength}=gameScore(),mvp=ascending().slice(-1)[0];
   const r=A.records[S.sport]||{games:0,best:0,sum:0,bestTeam:0,topMvp:null};
-  r.games++;r.sum+=total;if(total>r.best)r.best=total;
+  r.games++;r.sum+=total;if(total>r.best){r.best=total;r.bestPicks=team().map(p=>p.name)}
   if(Math.round(strength)>r.bestTeam)r.bestTeam=Math.round(strength);
   if(!r.topMvp||mvp.rating>r.topMvp.rating)r.topMvp={name:mvp.name,rating:mvp.rating};
   A.records[S.sport]=r;saveProfile();lbSync();
