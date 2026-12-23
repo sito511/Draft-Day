@@ -60,16 +60,30 @@ header .wrap{position:relative}
 .rec .big{font-size:22px}
 .rec dl{margin:6px 0 0;display:grid;grid-template-columns:auto auto;gap:2px 10px;font-size:14px}
 .rec dt{color:var(--muted)}.rec dd{margin:0;text-align:right;font-weight:600}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.tab{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:600;min-height:44px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;max-width:560px}
+@media (max-width:480px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tab{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 10px;border-radius:999px;font-weight:600;min-height:44px}
 .tab[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
 .lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.lb li{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;padding:10px 14px}
-.lb li.me{border-color:var(--accent)}
+.lb>li{border:2px solid var(--line);border-radius:12px}
+.lb .lbrow{display:flex;width:100%;align-items:center;gap:12px;padding:10px 14px;min-height:48px;background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.lb .chev{color:var(--muted);transition:transform .2s}.lb li.open .chev{transform:rotate(180deg)}
+.lbteam{list-style:none;margin:0;padding:4px 14px 12px;display:grid;gap:6px;border-top:1px solid var(--line)}
+.lbteam li{display:flex;align-items:center;gap:10px;padding-top:6px}
+.lbteam .fr{flex:none;border-radius:8px;overflow:hidden;background:var(--tc);padding:2px}
+.lbteam .pn{flex:1;min-width:0;font-weight:600}.lbteam .pn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.lbteam .pr{font-family:Anton,Impact,sans-serif;font-size:20px}
+.mvp2{font-size:10px;background:var(--accent);color:#14171a;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.lbnote{margin:0;padding:8px 14px 12px;font-size:14px;border-top:1px solid var(--line)}
+.lb>li.me{border-color:var(--accent)}
 .lb .rk{font-family:Anton,Impact,sans-serif;font-size:22px;width:28px;text-align:center}
-.lb li:nth-child(1) .rk{color:#d4a017}.lb li:nth-child(2) .rk{color:#9aa4ad}.lb li:nth-child(3) .rk{color:#b87333}
+.lb>li:nth-child(1) .rk{color:#d4a017}.lb>li:nth-child(2) .rk{color:#9aa4ad}.lb>li:nth-child(3) .rk{color:#b87333}
 .lb .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .lb .sc{font-family:Anton,Impact,sans-serif;font-size:22px}.lb .sc small{font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--muted);margin-left:4px}
+.coll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.coll div{border:2px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:baseline;gap:8px}
+.coll .big{font-size:30px}
+.lbprof{margin:4px 14px 12px}
 .skinbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .skinbox div{aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:6px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:2px solid #dadce0;padding:0 16px;font-weight:600}
@@ -82,6 +96,8 @@ main{padding:20px 0 40px}
 @media (hover:hover){.sport:hover{border-color:var(--field)}}
 .sport .big{font-size:26px}
 .sport small{color:var(--muted);display:block}
+.sport>span:last-child{min-width:0}
+@media (max-width:480px){.sport{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}.sport .big{font-size:24px}}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .bar h2{font-size:30px}
 .dots{display:flex;gap:6px}
@@ -345,7 +361,7 @@ function toTop(){try{document.activeElement&&document.activeElement.blur&&docume
   window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
   try{document.querySelector('header').scrollIntoView({block:'start'})}catch(e){}}
 function render(){
-  app.innerHTML=S.screen==='home'?home():S.screen==='draft'?draft():S.screen==='reveal'?reveal():S.screen==='skins'?skins():S.screen==='leaders'?leaders():S.screen==='account'?account():report();
+  app.innerHTML=S.screen==='home'?home():S.screen==='draft'?draft():S.screen==='reveal'?reveal():S.screen==='skins'?skins():S.screen==='leaders'?leaders():S.screen==='player'?player():S.screen==='account'?account():report();
   if(S.screen==='report'&&!S.recorded){S.recorded=true;recordGame()}
   if(S.screen==='reveal'){
     const list=ascending(),p=list[S.ri];countUp(p.rating);
@@ -388,7 +404,7 @@ function skins(){
 }
 
 // ---------- Leaderboard ----------
-const LBS={sport:'basketball',rows:null,status:'idle'};
+const LBS={sport:'basketball',rows:null,status:'idle',open:-1};
 function leaders(){
   const tabs=Object.entries(SPORTS).map(([k,v])=>`<button class="tab" data-lb="${k}" aria-pressed="${k===LBS.sport}">${v.label}</button>`).join('');
   let body;
@@ -396,10 +412,28 @@ function leaders(){
   else if(LBS.status==='unavailable')body='<p class="muted" style="margin:0">The leaderboard isn\'t available here.</p>';
   else if(LBS.status==='error')body='<p class="muted" style="margin:0">Couldn\'t load the leaderboard. Try again in a moment.</p>';
   else if(!LBS.rows.length)body='<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
-  else body=`<ol class="lb">${LBS.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="rk">${i+1}</span><span class="who">${esc(r.name)}${r.me?' (you)':''}</span><span class="sc">${r.score}<small>${grade(r.score)}</small></span></li>`).join('')}</ol>`;
+  else body=`<ol class="lb">${LBS.rows.map((r,i)=>`<li class="${r.me?'me':''}${LBS.open===i?' open':''}"><button type="button" class="lbrow" data-open="${i}" aria-expanded="${LBS.open===i}"><span class="rk">${i+1}</span><span class="who">${esc(r.name)}${r.me?' (you)':''}</span><span class="sc">${r.score}<small>${grade(r.score)}</small></span><span class="chev" aria-hidden="true">▾</span></button>${LBS.open===i?`<div>${lbTeam(LBS.sport,r.team)}<button type="button" class="ghost lbprof" data-prof="${i}">See ${esc(r.name)}'s records</button></div>`:''}</li>`).join('')}</ol>`;
   const hint=A.status==='in'&&A.name?'':`<p class="muted" style="font-size:14px;margin:12px 0 0">${A.status==='in'?'Choose a player name in Account to show up here.':'Sign in under Account and choose a player name to show up here.'}</p>`;
   return `<h2 style="font-size:28px;margin-bottom:12px">Leaderboard</h2><div class="tabs">${tabs}</div>
-  <div class="panel"><h3>Top 10 · ${SPORTS[LBS.sport].label}</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Each player's best score</p>${body}${hint}</div>`;
+  <div class="panel"><h3>Top 10 · ${SPORTS[LBS.sport].label}</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Each player's best score. Tap a name to see their team and records.</p>${body}${hint}</div>`;
+}
+function lbTeam(sport,names){
+  if(!Array.isArray(names)||!names.length)return '<p class="muted lbnote">This team wasn\'t saved. It shows up after this player\'s next best score.</p>';
+  const pool=SPORTS[sport].pool;
+  const ps=names.slice(0,5).map(n=>pool.find(p=>p.name===String(n))||{name:String(n),rating:null}).sort((a,b)=>(b.rating||0)-(a.rating||0));
+  return `<ul class="lbteam">${ps.map((p,j)=>`<li>${p.rating!=null?framed(p,sport,36):''}<span class="pn">${esc(p.name)}${j===0&&p.rating!=null?' <b class="mvp2">MVP</b>':''}${p.pos?`<small>${esc(p.pos)}</small>`:''}</span><span class="pr">${p.rating??''}</span></li>`).join('')}</ul>`;
+}
+function cleanStats(x){const out={};if(!x||typeof x!=='object')return out;
+  for(const k of Object.keys(SPORTS)){const r=x[k];if(!r||typeof r!=='object')continue;
+    const n=v=>Number.isFinite(+v)?+v:0;
+    out[k]={games:n(r.games),best:n(r.best),sum:n(r.sum),bestTeam:n(r.bestTeam),topMvp:r.topMvp&&r.topMvp.name?{name:String(r.topMvp.name).slice(0,40),rating:n(r.topMvp.rating)}:null}}
+  return out}
+function player(){const p=S.prof;if(!p)return leaders();
+  const has=p.stats&&Object.keys(p.stats).length;
+  return `<p style="margin:0 0 10px"><button class="ghost" data-backlb>← Leaderboard</button></p>
+  <h2 style="font-size:28px;margin-bottom:12px">${esc(p.name)}${p.me?' (you)':''}</h2>
+  ${collection(p.skins,p.achievements)}
+  <div class="panel"><h3>Records</h3>${has?`<div class="recs">${recCards(p.stats)}</div>`:`<p class="muted" style="margin:0">${esc(p.name)}'s full records show up after their next game.</p>`}</div>`;
 }
 async function loadLeaders(){
   const want=LBS.sport;LBS.status='loading';LBS.rows=null;if(S.screen==='leaders')render();
@@ -409,9 +443,13 @@ async function loadLeaders(){
   catch(e){clearTimeout(timer);if(LBS.sport!==want)return;LBS.status='error'}
   if(S.screen==='leaders')render();
 }
-function lbSync(){if(A.status!=='in'||!A.name)return;const best={};for(const k of Object.keys(SPORTS)){const r=A.records[k];if(r&&r.best)best[k]=r.best}
-  Promise.resolve().then(()=>lbPut(A.name,best)).catch(()=>{})}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;LBS.sport=b.dataset.lb;loadLeaders()});
+function lbSync(){if(A.status!=='in'||!A.name)return;const best={},teams={};for(const k of Object.keys(SPORTS)){const r=A.records[k];if(r&&r.best){best[k]=r.best;if(Array.isArray(r.bestPicks))teams[k]=r.bestPicks.slice(0,5)}}
+  const stats={};for(const k of Object.keys(SPORTS)){const r=A.records[k];if(r&&r.games)stats[k]={games:r.games,best:r.best,sum:r.sum,bestTeam:r.bestTeam,topMvp:r.topMvp?{name:r.topMvp.name,rating:r.topMvp.rating}:null}}
+  Promise.resolve().then(()=>lbPut(A.name,best,teams,stats)).catch(()=>{})}
+app.addEventListener('click',e=>{const pb=e.target.closest('[data-prof]');if(pb){const r=LBS.rows&&LBS.rows[+pb.dataset.prof];if(r){S={screen:'player',prof:r};render();toTop()}return}
+  if(e.target.closest('[data-backlb]')){S={screen:'leaders'};render();toTop();return}
+  const ob=e.target.closest('[data-open]');if(ob){const i=+ob.dataset.open;LBS.open=LBS.open===i?-1:i;render();return}
+  const b=e.target.closest('[data-lb]');if(!b)return;LBS.sport=b.dataset.lb;LBS.open=-1;loadLeaders()});
 
 // ---------- Account ----------
 const A={status:'loading',id:null,acct:'',name:'',records:{},msg:''};
@@ -433,9 +471,9 @@ async function signIn(){A.msg='';const fb=await waitFB();if(!fb)return;
   try{await fb.signIn()}catch(e){A.msg=e&&e.code==='auth/popup-closed-by-user'?'Sign-in was cancelled.':'Couldn\'t sign in. Try again.';if(S.screen==='account')render()}}
 async function lbTop(sport){const fb=await waitFB();if(!fb)return null;
   const rows=await fb.lbTop(sport);
-  return rows.map(x=>({name:String(x.name||'Player').slice(0,20),score:Number(x.best&&x.best[sport])||0,me:!!A.id&&x.id===A.id}));
+  return rows.map(x=>({stats:cleanStats(x.stats),skins:Number(x.skins)||0,achievements:Number(x.achievements)||0,team:Array.isArray(x.teams&&x.teams[sport])?x.teams[sport].slice(0,5).map(String):null,name:String(x.name||'Player').slice(0,20),score:Number(x.best&&x.best[sport])||0,me:!!A.id&&x.id===A.id}));
 }
-function lbPut(name,best){const fb=FB();if(!fb||!A.id)return Promise.resolve();return fb.lbPut(A.id,{name,best})}
+function lbPut(name,best,teams,stats){const fb=FB();if(!fb||!A.id)return Promise.resolve();return fb.lbPut(A.id,{name,best,teams,stats,skins:0,achievements:0})}
 async function signOut(){const fb=FB();if(fb)await fb.signOut()}
 function loadAccount(){}
 let saving=Promise.resolve();
@@ -451,10 +489,23 @@ function recordGame(){
   if(A.status!=='in')return;
   const {total,strength}=gameScore(),mvp=ascending().slice(-1)[0];
   const r=A.records[S.sport]||{games:0,best:0,sum:0,bestTeam:0,topMvp:null};
-  r.games++;r.sum+=total;if(total>r.best)r.best=total;
+  r.games++;r.sum+=total;if(total>r.best){r.best=total;r.bestPicks=team().map(p=>p.name)}
   if(Math.round(strength)>r.bestTeam)r.bestTeam=Math.round(strength);
   if(!r.topMvp||mvp.rating>r.topMvp.rating)r.topMvp={name:mvp.name,rating:mvp.rating};
   A.records[S.sport]=r;saveProfile();lbSync();
+}
+function recCards(records){
+  return Object.keys(SPORTS).map(k=>{const r=records&&records[k];
+    return `<div class="rec"><div class="big">${SPORTS[k].label}</div>${r&&r.games?`<dl>
+      <dt>Best score</dt><dd>${r.best} (${grade(r.best)})</dd><dt>Average</dt><dd>${Math.round(r.sum/r.games)}</dd>
+      <dt>Best team rating</dt><dd>${r.bestTeam}</dd><dt>Games</dt><dd>${r.games}</dd>
+      ${r.topMvp?`<dt>Top MVP</dt><dd>${esc(r.topMvp.name)} (${r.topMvp.rating})</dd>`:''}</dl>`:'<p class="muted" style="margin:6px 0 0;font-size:14px">No drafts yet</p>'}</div>`}).join('');
+}
+function collection(skins,ach){
+  return `<div class="panel"><h3>Collection</h3><div class="coll">
+    <div><span class="big">${skins|0}</span><span>Skins</span></div>
+    <div><span class="big">${ach|0}</span><span>Achievements</span></div></div>
+    <p class="muted" style="margin:10px 0 0;font-size:14px">Skins and achievements are coming soon.</p></div>`;
 }
 function account(){
   if(A.status==='loading')return `<h2 style="font-size:28px;margin-bottom:12px">Account</h2><div class="panel"><p class="muted" style="margin:0">Signing you in…</p></div>`;
@@ -464,16 +515,13 @@ function account(){
   <button class="gbtn" data-signin><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>${A.msg?`<p class="muted" role="alert">${esc(A.msg)}</p>`:''}</div>`;
   const label=A.name||A.acct||'Player';
   const sports=Object.keys(SPORTS),total=sports.reduce((a,k)=>a+((A.records[k]||{}).games||0),0);
-  const recs=sports.map(k=>{const r=A.records[k];
-    return `<div class="rec"><div class="big">${SPORTS[k].label}</div>${r&&r.games?`<dl>
-      <dt>Best score</dt><dd>${r.best} (${grade(r.best)})</dd><dt>Average</dt><dd>${Math.round(r.sum/r.games)}</dd>
-      <dt>Best team rating</dt><dd>${r.bestTeam}</dd><dt>Games</dt><dd>${r.games}</dd>
-      ${r.topMvp?`<dt>Top MVP</dt><dd>${esc(r.topMvp.name)} (${r.topMvp.rating})</dd>`:''}</dl>`:'<p class="muted" style="margin:6px 0 0;font-size:14px">No drafts yet</p>'}</div>`}).join('');
+  const recs=recCards(A.records);
   return `<h2 style="font-size:28px;margin-bottom:12px">Account</h2>
   <div class="panel"><h3>${esc(label)}</h3><p class="muted" style="margin:0">${total} draft${total===1?'':'s'} played${A.acct&&A.name?` · Google account: ${esc(A.acct)}`:''}</p>
   <form class="namebox" data-nameform><label for="pname" class="muted" style="width:100%;font-size:14px">${A.name?'Change your player name':'Choose your player name'}</label>
   <input id="pname" maxlength="20" autocomplete="nickname" value="${esc(A.name)}" placeholder="e.g. DraftKing"><button class="btn" type="submit">Save name</button></form>
   ${A.msg?`<p class="muted" role="status">${esc(A.msg)}</p>`:''}</div>
+  ${collection(0,0)}
   <div class="panel"><h3>Personal records</h3><div class="recs">${recs}</div></div>
   <p><button class="ghost" data-signout>Sign out</button></p>`;
 }
@@ -493,7 +541,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,on
 import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg=window.FIREBASE_CONFIG;
 if(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE')){
-  const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+  const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
   window.ddFirebase={
     onUser:cb=>onAuthStateChanged(auth,cb),
     signIn:async()=>{try{await signInWithPopup(auth,provider)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,provider);else throw e}},
