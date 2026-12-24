@@ -161,14 +161,30 @@ h3{margin:26px 0 12px;font-size:28px}
 </style>
 <main><div class="wrap" id="app"></div></main>
 
-<script src="baseball.js"></script>
-<script src="basketball.js"></script>
-<script src="football.js"></script>
-<script src="soccer.js"></script>
-<script src="beards.js"></script>
-<script src="hair.js"></script>
-<script src="teams.js"></script>
-<script src="tones.js"></script>
+<script>
+// Auto-update: when the page opens or comes back to the screen, check whether a newer version was uploaded.
+window.DD_VERSION='20261223a';
+(function(){
+  async function check(){
+    try{
+      const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+      const m=(await r.text()).match(/DD_VERSION='([^']+)'/);if(!m||m[1]===window.DD_VERSION)return;
+      const key='dd-reloaded-'+m[1];try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
+      location.replace(location.pathname+'?v='+m[1]+location.hash);
+    }catch(e){}
+  }
+  window.addEventListener('load',check);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+})();
+</script>
+<script src="baseball.js?v=20261223a"></script>
+<script src="basketball.js?v=20261223a"></script>
+<script src="football.js?v=20261223a"></script>
+<script src="soccer.js?v=20261223a"></script>
+<script src="beards.js?v=20261223a"></script>
+<script src="hair.js?v=20261223a"></script>
+<script src="teams.js?v=20261223a"></script>
+<script src="tones.js?v=20261223a"></script>
 <script>
 {
 const app=document.getElementById('app');
@@ -534,7 +550,7 @@ const boot=d=>{if(d&&d.screen&&(d.screen==='home'||d.screen==='skins'||d.screen=
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js?v=20261223a"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
