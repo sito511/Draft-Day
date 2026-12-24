@@ -608,5 +608,6 @@ window.BASKETBALL = [
 ["Bennedict Mathurin",78,17.6,5.4,2.4,0],
 ["Keegan Murray",80,15.2,6.7,1.7,0],
 ["Jabari Smith Jr.",80,15.8,8.1,2,0],
-["CJ McCollum",84,23.1,4.4,5.7,0]
+["CJ McCollum",84,23.1,4.4,5.7,0],
+["Emily Farr",75,null,null,null,2]
 ];
