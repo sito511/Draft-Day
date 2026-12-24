@@ -50,7 +50,7 @@ window.SOCCER = [
 ["Mario Gomez","F",84,28,8,0],
 ["Cristiano Ronaldo","F",99,48,16,0],
 ["Michael Bradley","F",78,15,6,0],
-["Wayne Rooney","F",94,27,12,0],
+["Wayne Rooney","F",96,27,12,0],
 ["Megan Rapinoe","F",90,12,6,0],
 ["Mizuho Sakaguchi","F",80,8,5,1],
 ["Christian Pulisic","F",86,12,11,0],
