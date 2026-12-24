@@ -434,7 +434,7 @@ window.SOCCER = [
 ["Ricardo Pepi","F",74,13,3,0],
 ["Mallory Swanson","F",86,null,null,2],
 ["Alexia Putellas","F",93,null,null,2],
-["Alisha Lehmann","F",70,null,null,2],
+["Alisha Lehmann","F",70,4,null,1],
 ["Ella Toone","F",82,null,null,2],
 ["David Raya","GK",86,154,null,0],
 ["Josh King","F",62,0,0,0],
