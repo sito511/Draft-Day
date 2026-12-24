@@ -433,7 +433,7 @@ function player(){const p=S.prof;if(!p)return leaders();
   return `<p style="margin:0 0 10px"><button class="ghost" data-backlb>← Leaderboard</button></p>
   <h2 style="font-size:28px;margin-bottom:12px">${esc(p.name)}${p.me?' (you)':''}</h2>
   ${collection(p.skins,p.achievements)}
-  <div class="panel"><h3>Records</h3>${has?`<div class="recs">${recCards(p.stats)}</div>`:`<p class="muted" style="margin:0">${esc(p.name)}'s full records show up after their next game.</p>`}</div>`;
+  <div class="panel"><h3>Records</h3>${has?`<div class="recs">${recCards(p.stats)}</div>`:`<p class="muted" style="margin:0">${esc(p.name)}'s full records will show up the next time they open Draft Day.</p>`}</div>`;
 }
 async function loadLeaders(){
   const want=LBS.sport;LBS.status='loading';LBS.rows=null;if(S.screen==='leaders')render();
